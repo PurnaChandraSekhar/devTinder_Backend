@@ -1,0 +1,16 @@
+{
+  "name": "devtinder-be",
+  "version": "1.0.0",
+  "description": "backend for dev-tinder project",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start" : "node src/app.js",
+    "dev": "nodemon src/app.js" 
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
