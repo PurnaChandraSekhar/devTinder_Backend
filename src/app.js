@@ -6,21 +6,32 @@ import { UserModel } from './models/user.js';
 
 const app = express();
 
-app.use('/signup', async (req, res) => {
-
-    let user = new UserModel({
-        firstName: 'John',
-        lastName: 'Doe',
-        age: 30,
-        email: 'johndoe@gmail.com',
+app.use('/signup', async ( req, res, next) => {
+    console.log('inside signup route');
+    try {
+        let user = new UserModel({
+        firstName: 'John2',
+        lastName: 'Doe2',
+        age: 32,
+        email: 'johndoe2@gmail.com',
         password: 'abcd1234',
         gender: 'male'
     });
 
-   await user.save();
-   res.send('User added successfully!');
-
+        await user.save();
+        // throw new Error('Error in DB'); // intentional error
+        console.log('db saved');
+        res.send('User added successfully!');
+    } catch (error) {
+        console.log('error...')
+        next(error);
+    }
 });
+
+app.use((err, req, res, next) => {
+    console.log('logging error', err);
+    res.status(500).send({ message: err.message });
+}) 
 
 connectDB()
 .then(() => {
