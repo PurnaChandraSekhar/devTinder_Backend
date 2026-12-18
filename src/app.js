@@ -1,5 +1,6 @@
 import express from 'express';
 import {authMiddleware} from './middlewares/authMiddleware.js';
+import {connectDB} from './configs/database.js'
 
 const app = express();
 
@@ -41,14 +42,21 @@ const app = express();
 // // app.use('/user', [requestHandler1, requestHandler2, requestHandler3], errorHandler); // 2 way of writing.
 
 
-app.use('/admin', authMiddleware);
+// app.use('/admin', authMiddleware);
 
-app.use('/admin/getData', (req, res) => {
-    console.log('fetching user data...');
-    res.status(200).send({message: 'User data is sent!'});
+// app.use('/admin/getData', (req, res) => {
+//     console.log('fetching user data...');
+//     res.status(200).send({message: 'User data is sent!'});
+// });
+
+connectDB()
+.then(() => {
+ console.log('DB Connection established!');
+ app.listen('3000', () => {
+    console.log("Server listening on PORT 3000!");
+});
+})
+.catch(err => {
+    console.log('connection to DB failed');
 });
 
-
-app.listen('3000', () => {
-    console.log("Hello!");
-});
