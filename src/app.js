@@ -7,10 +7,13 @@ const app = express();
 
 app.use(express.json());
 
+//SignUp user.
 app.use('/signup', async ( req, res, next) => {
     console.log('inside signup route', req.body);
+    // use whitelisting of fields.
+    const { firstName, lastName, email, password, age, gender } = req.body;
     try {
-        let user = new UserModel({...req.body});
+        let user = new UserModel({ firstName, lastName, email, password, age, gender });
 
         await user.save();
         // throw new Error('Error in DB'); // intentional error
@@ -21,6 +24,28 @@ app.use('/signup', async ( req, res, next) => {
         next(error);
     }
 });
+
+//Feed API -> gets all users
+app.use('/getUsers', async (req, res, next) => {
+    try {
+        let users = await UserModel.find({});
+        res.status(200).send(users);
+    } catch (error) {
+        next(error);
+    }
+})
+
+//search user by name
+app.use('/findUser', async (req, res, next) => {
+    try {
+        let users = await UserModel.find({ firstName: req.body.firstName });
+
+        //TODO: error handling -> check the length of res and send appropritate response.
+        res.status(200).send(users);
+    } catch (error) {
+        next(error);
+    }
+})
 
 app.use((err, req, res, next) => {
     console.log('logging error', err);
