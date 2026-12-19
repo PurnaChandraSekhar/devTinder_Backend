@@ -38,10 +38,46 @@ app.use('/getUsers', async (req, res, next) => {
 //search user by name
 app.use('/findUser', async (req, res, next) => {
     try {
-        let users = await UserModel.find({ firstName: req.body.firstName });
+        // let users = await UserModel.find({ firstName: req.body.firstName }); // returns matching firstname doc's
+        let users = await UserModel.findOne({ firstName: req.body.firstName }); // returns only 1 oldest matching doc.
 
         //TODO: error handling -> check the length of res and send appropritate response.
         res.status(200).send(users);
+    } catch (error) {
+        next(error);
+    }
+})
+
+//update user by email
+app.use('/updateUser', async (req, res, next) => {
+    try {
+        // let users = await UserModel.updateOne({ email: req.body.email }, { age: req.body.age });
+        await UserModel.findByIdAndUpdate( //id, req body, options
+            req.body.id,
+            {
+                $set: req.body
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+
+        )
+
+        //TODO: error handling -> check the length of res and send appropritate response.
+        res.status(200).send({"message": "User data updated!"});
+    } catch (error) {
+        next(error);
+    }
+})
+
+//delete user by id
+app.use('/deleteUser', async (req, res, next) => {
+    try {
+        let users = await UserModel.findByIdAndDelete(req.body._id);
+        
+        //TODO: error handling -> check the length of res and send appropritate response.
+        res.status(200).send({"message": "User data deleted!"});
     } catch (error) {
         next(error);
     }
