@@ -3,20 +3,14 @@ import {authMiddleware} from './middlewares/authMiddleware.js';
 import {connectDB} from './configs/database.js'
 import { UserModel } from './models/user.js';
 
-
 const app = express();
 
+app.use(express.json());
+
 app.use('/signup', async ( req, res, next) => {
-    console.log('inside signup route');
+    console.log('inside signup route', req.body);
     try {
-        let user = new UserModel({
-        firstName: 'John2',
-        lastName: 'Doe2',
-        age: 32,
-        email: 'johndoe2@gmail.com',
-        password: 'abcd1234',
-        gender: 'male'
-    });
+        let user = new UserModel({...req.body});
 
         await user.save();
         // throw new Error('Error in DB'); // intentional error
